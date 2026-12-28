@@ -1,0 +1,43 @@
+#!/usr/bin/env bash
+export LC_ALL=C
+shopt -s nullglob
+if [[ $1 == amd ]]; then
+    for card in /sys/class/drm/card[0-9]*/device; do
+        [[ -r $card/vendor && $(<"$card/vendor") == 0x1002 && -r $card/gpu_busy_percent ]] || continue
+        usage=$(<"$card/gpu_busy_percent")
+        if [[ $usage =~ ^[0-9]+$ ]]; then
+            printf '{"text":"AMD %s%%","tooltip":"Radeon 740M · Integrada"}\n' "$usage"
+            exit
+        fi
+    done
+    echo '{"text":"AMD —","tooltip":"Radeon · Sin datos"}'
+    exit
+fi
+for card in /proc/driver/nvidia/gpus/*; do
+    power=/sys/bus/pci/devices/${card##*/}/power/runtime_status
+    [[ -r $power ]] || continue
+    case $(<"$power") in
+        suspended)
+            echo '{"text":"RTX en reposo","tooltip":"GeForce RTX 4050 · En reposo"}'
+            exit ;;
+        active) ;;
+        *) continue ;;
+    esac
+    v=$(cat /sys/module/nvidia/version 2>/dev/null)
+    compat="$XDG_RUNTIME_DIR/hypr-native-nvml-$v"
+    if [[ -n $v && ! -e /usr/lib/libnvidia-ml.so.$v && -s $compat/libnvidia-ml.so.1 ]]; then
+        export LD_LIBRARY_PATH="$compat"
+    fi
+    data=$(timeout 2 nvidia-smi -i "${card##*/}" --query-gpu=utilization.gpu,power.draw --format=csv,noheader,nounits 2>/dev/null) || data=""
+    IFS=', ' read -r usage watts <<<"$data"
+    label='RTX activa'
+    [[ $usage =~ ^[0-9]+$ ]] && label="RTX $usage%"
+    if [[ $watts =~ ^[0-9]+(\.[0-9]+)?$ ]]; then
+        consumption="$watts W"
+    else
+        consumption='lectura en vatios no disponible'
+    fi
+    printf '{"text":"%s","tooltip":"GeForce RTX 4050 · Activa · %s"}\n' "$label" "$consumption"
+    exit
+done
+echo '{"text":"RTX —","tooltip":"NVIDIA · Estado no disponible"}'

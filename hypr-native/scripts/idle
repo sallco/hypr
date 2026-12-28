@@ -1,0 +1,57 @@
+#!/usr/bin/env bash
+set -euo pipefail
+# Session-local state survives Waybar reloads and expires with the compositor.
+state="${XDG_RUNTIME_DIR:?}/hypr/${HYPRLAND_INSTANCE_SIGNATURE:?}"
+awake="$state/keep-awake"
+saved="$state/idle-brightness"
+
+# Gate all automatic timeouts, leaving manual locking and lid events independent.
+if [[ -e $awake ]]; then
+    case "${1:-}" in
+        normal|battery|ac) exit 1 ;;
+        dim|suspend) exit 0 ;;
+    esac
+fi
+
+case "${1:-}" in
+    normal) exit 0 ;;
+    status)
+        if [[ -e $awake ]]; then
+            echo '{"text":"󰅶","class":"awake","tooltip":"Mantener despierto · Sin límite de tiempo"}'
+        else
+            echo '{"text":"󰾪","class":"normal","tooltip":"Mantener despierto · Desactivado"}'
+        fi
+        ;;
+    on|off)
+        if [[ $1 == on ]]; then touch "$awake"; else rm -f "$awake"; fi
+        pkill -RTMIN+9 -u "$UID" -x waybar || true
+        ;;
+    battery|ac)
+        external=$(busctl get-property org.freedesktop.login1 /org/freedesktop/login1 org.freedesktop.login1.Manager OnExternalPower) || external="b true"
+        if [[ $1 == battery ]]; then [[ $external == "b false" ]]; else [[ $external != "b false" ]]; fi
+        ;;
+    suspend)
+        exec flock -n "$state/idle-suspend.lock" systemctl suspend
+        ;;
+    dim|restore)
+        exec 9>"$state/brightness.lock"
+        flock 9
+        current=$(brightnessctl -c backlight get)
+        if [[ $1 == dim ]]; then
+            [[ ! -e $saved ]] || exit 0
+            target=$(( $(brightnessctl -c backlight max) / 10 ))
+            (( current > target && target > 0 )) || exit 0
+            echo "$current $target" > "$saved"
+            brightnessctl -q -c backlight set "$target"
+            pkill -RTMIN+10 -u "$UID" -x waybar || true
+        elif [[ -f $saved ]]; then
+            read -r previous target < "$saved"
+            if [[ $current == "$target" ]]; then
+                brightnessctl -q -c backlight set "$previous"
+                pkill -RTMIN+10 -u "$UID" -x waybar || true
+            fi
+            rm -f "$saved"
+        fi
+        ;;
+    *) exit 2 ;;
+esac

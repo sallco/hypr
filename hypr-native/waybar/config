@@ -1,0 +1,16 @@
+{
+  "layer": "top",
+  "position": "top",
+  "height": 34,
+  "margin-top": 6,
+  "margin-bottom": 3,
+  "margin-left": 8,
+  "margin-right": 8,
+  "fixed-center": true,
+  "modules-left": ["cpu", "custom/amd", "custom/nvidia", "memory", "custom/disk"],
+  "modules-center": ["hyprland/workspaces", "clock", "hyprland/language", "keyboard-state"],
+  "modules-right": [
+    "mpris", "pulseaudio#volume", "custom/brightness", "pulseaudio#microphone", "network", "custom/bluetooth", "battery",
+    "custom/awake", "custom/wallpaper", "custom/notifications", "custom/exit", "tray"
+  ]
+}

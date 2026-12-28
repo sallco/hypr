@@ -1,0 +1,12 @@
+[Unit]
+Description=Micrófono automático para audífonos de cable
+After=pipewire-pulse.service wireplumber.service
+Wants=pipewire-pulse.service
+
+[Service]
+ExecStart=/usr/bin/python %h/.config/hypr-native/scripts/wired-microphone.py
+Restart=on-failure
+RestartSec=2
+
+[Install]
+WantedBy=default.target

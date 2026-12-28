@@ -1,0 +1,43 @@
+/* Shared glass tint for desktop panels, OSD and notifications. */
+@define-color panel_surface alpha(@desktop_bg, {{surface_opacity}});
+@define-color panel_border alpha(@desktop_accent, {{border_opacity}});
+@define-color panel_glint mix(@panel_border, @desktop_fg, {{glint_mix}});
+@define-color panel_sheen mix(@panel_surface, @panel_glint, {{sheen_mix}});
+@define-color panel_edge mix(@panel_surface, @panel_border, {{edge_mix}});
+@define-color panel_lower_border mix(@panel_border, @desktop_fg, {{lower_border_mix}});
+
+/* Controls and secondary content sit on the glass, never on another glass layer. */
+@define-color panel_inset alpha(@desktop_fg, 0.055);
+@define-color panel_button alpha(@desktop_accent, 0.09);
+@define-color panel_hover alpha(@desktop_accent, 0.12);
+@define-color panel_focus alpha(@desktop_accent, 0.06);
+@define-color panel_close_hover alpha(@desktop_accent, 0.2);
+@define-color panel_disabled alpha(@desktop_fg, 0.6);
+@define-color panel_caption alpha(@desktop_fg, 0.65);
+@define-color panel_body alpha(@desktop_fg, 0.82);
+
+#panel, #pill, .control-center,
+.notification-row .notification-background .notification {
+    background-color: transparent;
+    background-image: linear-gradient(152deg, @panel_sheen, @panel_surface 26%,
+                                      @panel_surface 72%, @panel_edge);
+    color: @desktop_fg;
+    border: 1px solid @panel_border;
+    border-top-color: @panel_glint;
+    border-bottom-color: @panel_lower_border;
+    box-shadow: inset 0 1px 2px @panel_sheen, inset 0 -2px 6px @panel_edge;
+}
+
+#panel, #pill, .control-center {
+    border-radius: {{radius}}px;
+    padding: 17px;
+}
+
+#panel, #panel label, #pill, #pill label, .control-center, .notification-row {
+    font-family: {{panel_font}}, monospace;
+    font-size: 14px;
+}
+
+#panel #track-title { font-family: {{music_title}}, monospace; }
+#panel #transport #time { font-family: {{music_time}}, monospace; }
+#panel #artist { font-family: {{music_artist}}, sans-serif; }

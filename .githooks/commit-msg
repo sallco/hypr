@@ -1,0 +1,12 @@
+#!/bin/sh
+set -eu
+
+# Keep the user's commit message validation when using repository hooks.
+global_hooks=$(git config --global --path --get core.hooksPath || :)
+case "$global_hooks" in
+    /*) validator="$global_hooks/commit-msg" ;;
+    *) exit 0 ;;
+esac
+if [ -x "$validator" ] && ! [ "$validator" -ef "$0" ]; then
+    exec "$validator" "$@"
+fi

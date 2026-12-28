@@ -1,0 +1,24 @@
+* {
+    font: "FiraCode Nerd Font 10";
+    background-color: transparent;
+    text-color: @menu-fg;
+}
+window {
+    location: center;
+    anchor: center;
+    width: 620px;
+    border: 1px;
+    border-color: @menu-accent;
+    border-radius: 24px;
+    background-color: @menu-bg;
+    padding: 14px;
+}
+mainbox { children: [listview]; }
+listview { lines: 1; columns: 2; spacing: 8px; scrollbar: false; }
+element {
+    padding: 22px 0px;
+    border-radius: 15px;
+    background-color: @tile;
+}
+element selected { background-color: @menu-accent; text-color: @menu-bg; }
+element-text { text-color: inherit; horizontal-align: 0.5; vertical-align: 0.5; }

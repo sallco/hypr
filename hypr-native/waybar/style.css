@@ -1,0 +1,110 @@
+* {
+  font-size: 12px;
+  font-weight: 500;
+  min-height: 0;
+}
+
+window#waybar {
+  background: transparent;
+  color: @desktop_fg;
+}
+
+.modules-left, .modules-center, .modules-right {
+  background: alpha(@desktop_bg, 0.9);
+  border: 1px solid alpha(@desktop_fg, 0.16);
+  border-radius: 12px;
+  padding: 0 5px;
+}
+
+label.module, #tray {
+  padding: 0 7px;
+}
+
+#workspaces button {
+  margin: 3px 1px;
+  padding: 0 6px;
+  min-width: 15px;
+  color: @desktop_fg;
+  border: 0;
+  border-radius: 7px;
+  background: transparent;
+  box-shadow: none;
+  text-shadow: none;
+}
+
+#workspaces button.visible.hosting-monitor, #custom-awake.awake {
+  background: @desktop_accent;
+  color: @desktop_bg;
+  font-weight: 700;
+}
+
+#workspaces button:not(.empty) {
+  background: alpha(@desktop_accent, 0.24);
+}
+
+#workspaces button.urgent {
+  box-shadow: inset 0 -2px @desktop_accent;
+}
+
+#custom-awake { margin: 3px 0; border-radius: 7px; }
+
+#custom-awake.normal:hover, #workspaces button.empty:not(.visible):hover, #custom-wallpaper:hover,
+#custom-notifications:hover, #custom-exit:hover {
+  background: alpha(@desktop_accent, 0.18);
+  border-radius: 7px;
+}
+
+@define-color bar_divider alpha(@desktop_fg, 0.2);
+
+#clock, #language {
+  margin: 6px 0 6px 4px;
+  padding-left: 10px;
+  border-left: 1px solid @bar_divider;
+}
+
+#mpris {
+  margin: 6px 4px 6px 0;
+  padding-right: 10px;
+  border-right: 1px solid @bar_divider;
+}
+
+#pulseaudio, #custom-brightness, #network, #custom-bluetooth, #custom-awake,
+#custom-wallpaper, #custom-notifications, #custom-exit {
+  font-size: 14px;
+}
+
+#pulseaudio.microphone, #custom-bluetooth {
+  font-size: 16px;
+}
+
+#keyboard-state label.numlock {
+  font-size: 15px;
+  padding: 0 5px 0 1px;
+  color: alpha(@desktop_fg, 0.7);
+}
+
+#keyboard-state label.numlock.locked {
+  color: @desktop_accent;
+}
+
+@define-color level_track alpha(@desktop_fg, 0.35);
+
+#pulseaudio.volume, #custom-brightness {
+  background-image: linear-gradient(@level_track, @level_track);
+  background-size: 5px 14px;
+  background-repeat: no-repeat;
+  background-position: right center;
+  margin-right: 3px;
+  padding-right: 15px;
+}
+
+#pulseaudio.volume:not(.muted) {
+  background-image: linear-gradient(@desktop_accent, @desktop_accent);
+}
+
+tooltip {
+  background: @desktop_bg;
+  color: @desktop_fg;
+  border: 1px solid alpha(@desktop_fg, 0.2);
+  border-radius: 8px;
+}

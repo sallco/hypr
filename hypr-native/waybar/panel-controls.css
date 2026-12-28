@@ -1,0 +1,72 @@
+/* Shared controls for GTK panels. Palette roles are supplied by the host. */
+window { background: transparent; }
+#panel label { color: inherit; }
+#panel button { background: transparent; color: @desktop_fg; padding: 7px; min-width: 24px;
+    min-height: 24px; border: 0; border-radius: 24px; box-shadow: none; text-shadow: none; }
+#panel #month, #panel #title { font-size: 18px; font-weight: 600; }
+#panel #weekday, #panel #chosen { color: @panel_secondary; font-weight: 500; font-size: 12px; }
+#panel button#day, #panel button#selected, #panel button#today { padding: 3px; min-width: 36px; min-height: 30px; }
+#panel button#selected { background: @desktop_accent; color: @panel_on_accent; }
+#panel button#today, #panel button#reset { background: @panel_button; color: @desktop_accent; }
+#panel button#reset { padding: 4px 14px; }
+#panel button:hover { background: @desktop_accent; color: @panel_on_accent; }
+#panel button:disabled { opacity: 0.36; }
+#panel scale { padding: 6px 5px; }
+#panel trough { background: @panel_hover; min-height: 5px; border: none; }
+#panel highlight, #panel scale slider { background: @desktop_accent; border: none; box-shadow: none; }
+#panel scale slider { min-width: 10px; min-height: 10px; margin: -3px; }
+
+#panel button.choice { padding: 7px 14px; }
+#panel button.choice.selected { background: @desktop_accent; color: @panel_on_accent; }
+#panel button.choice image {
+    color: inherit;
+    -gtk-icon-palette: error currentColor, warning currentColor, success currentColor;
+}
+#panel .network-list { min-height: 260px; }
+/* The connected row is informational, with the same text contrast as active controls. */
+#panel .network-list button#selected:disabled {
+    opacity: 1; color: @desktop_fg; background: @panel_hover;
+    box-shadow: inset 0 0 0 1px @desktop_accent;
+}
+#panel .network-list button#selected:disabled label,
+#panel .network-list button#selected:disabled image { opacity: 1; color: @desktop_fg; }
+#panel .music-details { min-width: 432px; }
+#panel.level-panel { min-width: 46px; padding: 10px 9px; }
+#panel .level-panel { min-width: 46px; }
+#panel .microphone-inputs { min-width: 196px; }
+#panel .microphone-inputs #month { font-size: 15px; }
+#panel .microphone-inputs button.choice { min-height: 20px; padding: 3px 8px; }
+#panel .microphone-inputs button.choice.selected {
+    background: @panel_hover; color: @desktop_fg;
+}
+#panel .microphone-inputs button.choice.selected image { color: @desktop_accent; }
+#panel .level-rail { min-height: 142px; padding: 5px 8px; }
+#panel .microphone-level .level-rail { min-height: 74px; }
+#panel .level-rail trough { min-width: 5px; }
+#panel .level-rail.muted highlight { background: @panel_caption; }
+#panel button.muted { color: @panel_on_accent; background: @desktop_accent; }
+#panel .level-icon { color: @desktop_accent; }
+#panel #cover { min-width: 228px; min-height: 228px; background-color: @panel_inset; border-radius: 14px; }
+#panel #cover .music-placeholder { color: @desktop_accent; font-size: 38px; }
+#panel #track-title { font-size: 22px; font-weight: 600; }
+#panel #artist { color: @desktop_fg; font-size: 16px; font-weight: 400; }
+#panel #time { color: @panel_secondary; font-size: 14px; }
+#panel #transport button { min-width: 38px; min-height: 38px; }
+#panel #transport button#play { padding: 7px; }
+#panel #session-icon { font-size: 25px; }
+#panel button#tile { background: @panel_button; padding: 0; border-radius: 16px; min-width: 74px; min-height: 74px; }
+#panel button#play { background: @desktop_accent; color: @panel_on_accent; padding: 10px; }
+#panel button#tile:focus { background: @desktop_accent; color: @panel_on_accent; }
+#panel switch { background: @panel_hover; border: 1px solid @panel_border;
+    border-radius: 16px; padding: 3px; min-width: 42px; min-height: 20px; }
+#panel switch slider { background: @desktop_fg; border: none; border-radius: 50%;
+    min-width: 20px; min-height: 20px; box-shadow: none; }
+#panel switch:checked { background: @desktop_accent; border-color: @desktop_accent; }
+#panel switch:checked slider { background: @desktop_bg; }
+#panel switch image { color: transparent; }
+#pill { padding: 14px 19px; }
+#pill label { font-size: 13px; font-weight: 500; }
+#pill image { color: @desktop_accent; }
+#pill trough, #pill progress { min-height: 6px; border: none; border-radius: 4px; }
+#pill trough { background: @panel_hover; }
+#pill progress { background: @desktop_accent; }

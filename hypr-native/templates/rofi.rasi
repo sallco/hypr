@@ -1,0 +1,11 @@
+* {
+    background:     {{surface}};
+    background-alt: {{surfaceContainerHigh}};
+    foreground:     {{onSurface}};
+    selected:       {{primary}};
+    on-selected:    {{onPrimary}};
+    active:         {{tertiary}};
+    on-active:      {{onTertiary}};
+    urgent:         {{error}};
+    on-urgent:      {{onError}};
+}

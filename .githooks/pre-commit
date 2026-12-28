@@ -1,0 +1,14 @@
+#!/bin/sh
+set -eu
+
+# Check the index so an unstaged README edit cannot satisfy the rule.
+desktop_changes=$(git diff --cached --name-only --no-renames -- . \
+    ':(exclude)README.md' ':(exclude)AGENTS.md' \
+    ':(exclude).gitignore' ':(exclude).githooks/**')
+[ -n "$desktop_changes" ] || exit 0
+
+readme_changes=$(git diff --cached --name-only --no-renames --diff-filter=AM -- README.md)
+if [ -z "$readme_changes" ]; then
+    printf '%s\n' 'Commit bloqueado. Actualiza README.md y añádelo al índice junto con los cambios del escritorio.' >&2
+    exit 1
+fi

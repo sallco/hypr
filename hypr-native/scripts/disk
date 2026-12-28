@@ -1,0 +1,6 @@
+#!/usr/bin/env bash
+set -eu
+# Use the same capacity and rounding as df, excluding ext4's reserved blocks.
+LC_ALL=C df -h --output=used,avail,pcent / | awk 'NR == 2 {
+    printf "{\"text\":\"Disco %s\",\"tooltip\":\"Sistema (/) · %s usados · %s disponibles\"}\n", $3, $1, $2
+}'

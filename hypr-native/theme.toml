@@ -1,0 +1,32 @@
+# Editable desktop theme.
+# Apply changes with ~/.config/hypr-native/scripts/desktop theme reload.
+# Wallpaper colors are generated separately from the active image.
+
+[fonts]
+panels = "CaskaydiaCove Nerd Font" # Also used by the lock screen
+music_title = "CaskaydiaCove Nerd Font"
+music_time = "CaskaydiaCove Nerd Font"
+music_artist = "Noto Sans"
+waybar = "FiraCode Nerd Font"
+waybar_symbols = "DejaVu Sans"
+lock_symbols = "CaskaydiaCove Nerd Font"
+rofi = "Iosevka Nerd Font 10"
+kitty_family = "FiraCode Nerd Font"
+kitty_size = 12.0
+fuzzel = "JetBrains Mono NF:size=17"
+gtk = "Noto Sans,  10"
+kde_family = "Noto Sans"
+kde_size = 10
+
+[glass]
+surface_opacity = 0.55
+border_opacity = 0.60
+glint_mix = 0.32
+sheen_mix = 0.34
+edge_mix = 0.20
+lower_border_mix = 0.14
+radius = 23
+
+[lock_field]
+surface_opacity = 0.41
+border_opacity = 0.5

@@ -1,0 +1,7 @@
+[Unit]
+Description=Control de brillo por pantalla
+
+[Service]
+ExecStart=/usr/bin/python %h/.config/hypr-native/scripts/brightness.py serve
+Restart=on-failure
+RestartSec=1

@@ -1,0 +1,297 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+root="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.." && pwd)"
+state="${XDG_STATE_HOME:-$HOME/.local/state}/hypr-native"
+config="${XDG_CONFIG_HOME:-$HOME/.config}"
+wallpapers="${HYPR_NATIVE_WALLPAPERS:-$(xdg-user-dir PICTURES)/Wallpapers}"
+mkdir -p "$state"
+
+rust_panels_enabled() {
+    [[ -x "$HOME/.local/bin/hypr-native-panels" ]] &&
+        [[ ! -f "$state/panels-backend" || $(<"$state/panels-backend") == rust ]]
+}
+
+open_panel() {
+    local mode=$1 origin=$2 action=toggle
+    if [[ "$origin" == keyboard ]]; then action=toggle-keyboard; fi
+    if rust_panels_enabled; then
+        if gapplication action local.hyprnative.panels "$action" "'$mode'" 2>/dev/null; then
+            return 0
+        fi
+        systemctl --user start hypr-native-panels.service &&
+            gapplication action local.hyprnative.panels "$action" "'$mode'"
+        return
+    fi
+    [[ "$mode" != brightness ]] || return 0
+    if [[ "$origin" == bar ]]; then
+        gapplication action "local.hyprnative.$mode" from-bar 2>/dev/null ||
+            exec /usr/bin/python "$root/scripts/panels.py" "$mode" --bar
+    else
+        gapplication launch "local.hyprnative.$mode" 2>/dev/null ||
+            exec /usr/bin/python "$root/scripts/panels.py" "$mode"
+    fi
+}
+
+pick() { fuzzel --config "$state/theme/fuzzel.ini" --dmenu "$@"; }
+
+wallpaper_renderer() {
+    local renderer="$root/wallpaper-carousel/transition.qml"
+    local active
+    if ! qs ipc --path "$renderer" call wallpaper active >/dev/null 2>&1; then
+        qs --daemonize --no-duplicate --path "$renderer" >&2 || return 1
+        for ((attempt=0; attempt<40; attempt++)); do
+            qs ipc --path "$renderer" call wallpaper active >/dev/null 2>&1 && break
+            sleep .05
+        done
+    fi
+    active="$(qs ipc --path "$renderer" call wallpaper active 2>/dev/null)" || return 1
+    # Seed a newly launched renderer before animating the next image.
+    if [[ -z "$active" && "$2" == true && -f "$state/wallpaper" ]]; then
+        local previous
+        previous="$(readlink -e "$state/wallpaper")"
+        qs ipc --path "$renderer" call wallpaper setWallpaper "$previous" false >/dev/null || return 1
+    fi
+    for ((attempt=0; attempt<100; attempt++)); do
+        case "$(qs ipc --path "$renderer" call wallpaper setWallpaper "$1" "$2")" in
+            true) return 0 ;;
+            false) sleep .05 ;;
+            *) return 1 ;;
+        esac
+    done
+    return 1
+}
+
+wallpaper() (
+    local image temp output monitor animated=true
+    case "$1" in
+        random)
+            IFS= read -rd '' image < <(find "$wallpapers" -type f \( -iname '*.png' -o -iname '*.jpg' -o -iname '*.jpeg' -o -iname '*.webp' \) -print0 | shuf -z -n1)
+            ;;
+        choose)
+            mapfile -d '' -t images < <(find "$wallpapers" -type f \( -iname '*.png' -o -iname '*.jpg' -o -iname '*.jpeg' -o -iname '*.webp' \) -print0 | sort -z)
+            local index
+            index="$(printf '%s\n' "${images[@]#"$wallpapers/"}" | pick --index --prompt='Fondo: ')" || return 0
+            image="${images[index]}"
+            ;;
+        --theme-only) image="$(realpath -e -- "$2")" ;;
+        restore) animated=false; image="$(readlink -f "$state/wallpaper")" ;;
+        *) image="$(realpath -e -- "$1")" ;;
+    esac
+    [[ -f "$image" && "$image" != *,* && "$image" != *$'\n'* ]] || return 1
+    if [[ "$1" != --theme-only ]] && command -v qs >/dev/null; then
+        if wallpaper_renderer "$image" "$animated"; then return 0; fi
+    fi
+    exec 9>"$state/wallpaper.lock"
+    flock 9
+    temp="$(mktemp -d "$state/render.XXXXXXXX")"
+    python "$root/scripts/palette.py" "$image" "$temp" || return 1
+    if [[ "$1" != --theme-only ]]; then
+        if ! pgrep -x -u "$UID" hyprpaper >/dev/null; then
+            hyprpaper -c "$root/hyprpaper.conf" 9>&- &
+            for ((attempt=0; attempt<30; attempt++)); do
+                hyprctl hyprpaper listactive >/dev/null 2>&1 && break
+                sleep .1
+            done
+        fi
+        mapfile -t monitors < <(hyprctl -j monitors | jq -r '.[].name')
+        (("${#monitors[@]}" > 0)) || return 1
+        for monitor in "${monitors[@]}"; do
+            if ! output="$(hyprctl hyprpaper wallpaper "$monitor,$image,cover" 2>&1)" ||
+                [[ -n "$output" && "$output" != ok ]]; then
+                notify-send 'Hyprpaper' "$output"
+                return 1
+            fi
+        done
+    fi
+    ln -sfn -- "$image" "$state/wallpaper"
+    mkdir -p "$state/theme"
+    mv -- "$temp"/* "$state/theme/"
+    rmdir -- "$temp"
+    install -m 600 "$state/theme/current.lua" "$root/scheme/current.lua"
+    for version in gtk-3.0 gtk-4.0; do
+        install -Dm600 "$state/theme/gtk.css" "$config/$version/gtk.css"
+        install -Dm600 "$state/theme/thunar.css" "$config/$version/thunar.css"
+    done
+    install -Dm600 "$state/theme/wallpaper.colors" "$config/qtengine/wallpaper.colors"
+    install -Dm600 "$state/theme/native.theme" "$config/btop/themes/native.theme"
+    if [[ -x "$HOME/.local/bin/sync-asus-aura-theme" ]] && ! SCHEME_COLOURS="$(jq '.term1 = (.aura // .primary)' "$state/theme/palette.json")" "$HOME/.local/bin/sync-asus-aura-theme"; then
+        notify-send 'ASUS Aura' 'No se pudo actualizar el teclado' || true
+    fi
+    pkill -USR1 -x -u "$UID" kitty || true
+    python "$root/scripts/term-colors.py" "$state/theme/sequences.txt" || true
+    pkill -USR2 -x -u "$UID" waybar || true
+    timeout 2s swaync-client -rs >/dev/null 2>&1 || true
+    hyprctl reload
+)
+
+case "${1:-}" in
+    start)
+        hypridle -c "$root/hypridle.conf" &
+        systemctl --user start swaync.service &
+        if rust_panels_enabled; then
+            systemctl --user start hypr-native-panels.service &
+        else
+            systemctl --user start hypr-native-legacy-osd.service &
+        fi
+        "$0" bar &
+        if [[ -L "$state/wallpaper" ]]; then
+            if ! wallpaper restore; then
+                printf '%s\n' 'No se pudo restaurar el fondo de pantalla' >&2
+            fi
+        fi
+        wait
+        ;;
+    bar)
+        python "$root/scripts/waybar-levels.py" "$root/waybar" "$state/waybar"
+        if [[ "${2:-}" == restart ]]; then
+            pkill -x -u "$UID" waybar || true
+        fi
+        exec waybar -c "$state/waybar/config.json" -s "$state/waybar/style.css"
+        ;;
+    theme)
+        [[ ${2:-} == reload ]] || exit 2
+        python "$root/scripts/theme.py" "$state" "$config"
+        pkill -USR1 -x -u "$UID" kitty || true
+        pkill -USR2 -x -u "$UID" waybar || true
+        timeout 2s swaync-client -rs >/dev/null 2>&1 || true
+        ;;
+    wallpaper)
+        if [[ "$2" == choose && -f "$root/wallpaper-carousel/shell.qml" ]] && command -v qs >/dev/null; then
+            export HYPR_WALLPAPER_CAROUSEL_STATE="$state/carousel"
+            mkdir -p "$HYPR_WALLPAPER_CAROUSEL_STATE"
+            nice -n 10 python "$root/scripts/thumbs.py" "$wallpapers" "$state/carousel/thumbs" &
+            readlink -f "$state/wallpaper" > "$HYPR_WALLPAPER_CAROUSEL_STATE/.current" || true
+            jq '{border_color: ("#" + .primary)}' "$state/theme/palette.json" > "$HYPR_WALLPAPER_CAROUSEL_STATE/colors.json"
+            if qs --no-duplicate --path "$root/wallpaper-carousel/shell.qml"; then
+                exit 0
+            fi
+        fi
+        wallpaper "${@:2}"
+        ;;
+    launcher)
+        if pkill -u "$UID" -f '^hypr-native-rofi-launcher '; then
+            exit 0
+        fi
+        if [[ ! -r "$config/rofi/launchers/type-4/style-1.rasi" ]]; then
+            exec fuzzel --config "$state/theme/fuzzel.ini"
+        fi
+        exec -a hypr-native-rofi-launcher rofi \
+            -pid "${XDG_RUNTIME_DIR:-$state}/hypr-native-rofi-launcher.pid" \
+            -show drun -theme "$config/rofi/launchers/type-4/style-1.rasi"
+        ;;
+    lock)
+        exec 8>"${XDG_RUNTIME_DIR:-$state}/hypr-native-session-lock"
+        flock -n 8 || exit 0
+        if pgrep -x -u "$UID" hyprlock >/dev/null; then
+            exit 0
+        fi
+        exec hyprlock --grace 0 -c "$root/hyprlock.conf"
+        ;;
+    music|session) open_panel "$1" keyboard ;;
+    panels-backend)
+        case "${2:-}" in
+            rust)
+                [[ -x "$HOME/.local/bin/hypr-native-panels" ]] || exit 1
+                systemctl --user start hypr-native-panels.service
+                systemctl --user stop hypr-native-legacy-osd.service
+                printf '%s\n' rust > "$state/panels-backend"
+                ;;
+            python)
+                printf '%s\n' python > "$state/panels-backend"
+                systemctl --user stop hypr-native-panels.service
+                systemctl --user start hypr-native-legacy-osd.service
+                ;;
+            *) exit 2 ;;
+        esac
+        ;;
+    panel) open_panel "${2:?panel requerido}" bar ;;
+    brightness)
+        case "${2:-}" in
+            up) delta=5 ;;
+            down) delta=-5 ;;
+            *) exit 2 ;;
+        esac
+        if [[ -n ${3:-} ]]; then
+            output=$3
+            [[ "$output" =~ ^[a-zA-Z0-9_.-]+$ ]] || exit 2
+            if command -v socat >/dev/null; then
+                reply="$(printf '{"action":"step","output":"%s","value":%d}\n' "$output" "$delta" |
+                    socat -T 1 - UNIX-CONNECT:"$XDG_RUNTIME_DIR/hypr-native-brightness.sock")"
+                [[ "$reply" == '{"queued": true}' ]] || { printf '%s\n' "$reply" >&2; exit 1; }
+                exit 0
+            fi
+            exec /usr/bin/python "$root/scripts/brightness.py" step "$delta" --output "$output"
+        fi
+        exec /usr/bin/python "$root/scripts/brightness.py" step "$delta"
+        ;;
+    screenshot)
+        if [[ "$2" == full ]]; then
+            directory="$(xdg-user-dir PICTURES)/Capturas"
+            mkdir -p "$directory"
+            grim "$directory/$(date +%Y-%m-%d_%H-%M-%S-%N).png"
+        else
+            exec 8>"$state/screenshot.lock"
+            flock -n 8 || exit 0
+            shot="$(mktemp --suffix=.png "${XDG_RUNTIME_DIR:-/tmp}/capture.XXXXXXXX")"
+            thaw() {
+                if [[ -n "${freezer:-}" ]]; then
+                    kill "$freezer" 2>/dev/null || true
+                    wait "$freezer" 2>/dev/null || true
+                    freezer=""
+                fi
+            }
+            trap 'thaw; rm -f -- "$shot"' EXIT
+            trap 'exit 1' INT TERM HUP
+            if [[ "$2" == freeze ]]; then
+                hyprpicker -rz &
+                freezer=$!
+                sleep 0.15
+            fi
+            region="$(slurp -d -b 10141c77 -c ffffffee -w 2)" || exit 0
+            grim -g "$region" "$shot"
+            thaw
+            exec 8>&-
+            if command -v satty >/dev/null; then
+                satty --filename "$shot"
+            else
+                swappy -f "$shot"
+            fi
+        fi
+        ;;
+    record)
+        if [[ -s "$state/record.pid" ]]; then
+            read -r pid < "$state/record.pid"
+            if [[ "$(ps -p "$pid" -o comm=)" == gpu-screen-reco ]]; then
+                kill -INT "$pid"
+                exit
+            fi
+        fi
+        monitor="$(hyprctl -j monitors | jq -er '.[] | select(.focused).name')"
+        args=(-w "$monitor")
+        case "${2:-}" in
+            -s) args+=(-a default_output) ;;
+            -r)
+                region="$(slurp -f '%wx%h+%X+%Y')" || exit 0
+                args+=(-region "$region")
+                ;;
+        esac
+        directory="$(xdg-user-dir VIDEOS)/Grabaciones"
+        mkdir -p "$directory"
+        printf '%s\n' "$$" > "$state/record.pid"
+        exec gpu-screen-recorder "${args[@]}" -f 60 -o "$directory/$(date +%Y-%m-%d_%H-%M-%S-%N).mp4"
+        ;;
+    clipboard)
+        item="$(cliphist list | pick --prompt='Portapapeles: ')" || exit 0
+        if [[ "${2:-}" == delete ]]; then
+            printf '%s\n' "$item" | cliphist delete
+        else
+            printf '%s\n' "$item" | cliphist decode | wl-copy
+        fi
+        ;;
+    emoji)
+        item="$(pick --prompt='Emoji: ' < "$root/emojis.txt")" || exit 0
+        wtype "${item%% *}"
+        ;;
+    *) exit 2 ;;
+esac

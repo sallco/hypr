@@ -1,0 +1,13 @@
+[Unit]
+Description=Paneles de escritorio Hyprland
+PartOf=graphical-session.target
+After=graphical-session.target
+
+[Service]
+Type=dbus
+BusName=local.hyprnative.panels
+Environment=GDK_WAYLAND_DISABLE=ext_background_effect_manager_v1
+Environment=GSK_RENDERER=cairo
+ExecStart=%h/.local/bin/hypr-native-panels
+Restart=on-failure
+TimeoutStartSec=5s

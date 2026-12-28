@@ -1,0 +1,11 @@
+#!/usr/bin/bash
+# Read the built-in keyboard's LED, also used by Waybar.
+for brightness in /sys/bus/serio/devices/serio0/input/input*/input*::numlock/brightness /sys/class/leds/*::numlock/brightness; do
+    [[ -r $brightness ]] || continue
+    if read -r value < "$brightness"; then
+        case "$value" in
+            1) printf '%s\n' '❶'; exit ;;
+            0) printf '%s\n' '①'; exit ;;
+        esac
+    fi
+done

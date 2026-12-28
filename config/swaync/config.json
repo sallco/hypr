@@ -1,0 +1,35 @@
+{
+  "control-center-layer": "overlay",
+  "layer-shell-cover-screen": false,
+  "positionX": "right",
+  "positionY": "top",
+  "control-center-width": 404,
+  "notification-grouping": false,
+  "control-center-height": -1,
+  "control-center-margin-top": 7,
+  "control-center-margin-right": 8,
+  "control-center-margin-bottom": 8,
+  "fit-to-screen": false,
+  "keyboard-shortcuts": false,
+  "timeout": 3,
+  "timeout-low": 3,
+  "timeout-critical": 3,
+  "cssPriority": "user",
+  "scripts": {
+    "focus-origin": {
+      "exec": "/bin/sh -c 'exec /usr/bin/python3 \"$HOME/.config/hypr-native/scripts/focus-notification.py\"'",
+      "run-on": "action"
+    }
+  },
+  "text-empty": "Sin notificaciones",
+  "widgets": ["title", "dnd", "notifications"],
+  "widget-config": {
+    "title": {
+      "text": "Notificaciones",
+      "clear-all-button": true,
+      "button-text": "Limpiar"
+    },
+    "dnd": { "text": "No molestar" },
+    "notifications": { "vexpand": false }
+  }
+}

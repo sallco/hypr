@@ -1,0 +1,5 @@
+__pycache__/
+*.pyc
+/hypr-native/rust-panels/target/
+/hypr-native/scheme/current.lua
+/hypr-native/hyprland-local.lua

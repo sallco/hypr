@@ -1,0 +1,154 @@
+{
+  "hyprland/workspaces": {
+    "on-click": "activate",
+    "all-outputs": true,
+    "show-special": true,
+    "format": "{name}",
+    "persistent-workspaces": {
+      "1": [],
+      "2": [],
+      "3": [],
+      "4": [],
+      "5": []
+    }
+  },
+  "clock": {
+    "format": "{:%a %d %b  %H:%M}",
+    "tooltip": false,
+    "on-click": "~/.config/hypr-native/scripts/desktop panel calendar"
+  },
+  "hyprland/language": {
+    "keyboard-name": "at-translated-set-2-keyboard",
+    "format": "{shortDescription}",
+    "tooltip-format": "{long}"
+  },
+  "keyboard-state": {
+    "device-path": "/dev/input/by-path/platform-i8042-serio-0-event-kbd",
+    "numlock": true,
+    "format": "{icon}",
+    "format-icons": { "locked": "❶", "unlocked": "①" }
+  },
+  "cpu": {
+    "interval": 3,
+    "format": "CPU {usage}%"
+  },
+  "custom/amd": {
+    "interval": 3,
+    "return-type": "json",
+    "exec": "~/.config/hypr-native/scripts/gpu amd"
+  },
+  "custom/nvidia": {
+    "interval": 30,
+    "return-type": "json",
+    "exec": "~/.config/hypr-native/scripts/gpu nvidia"
+  },
+  "memory": {
+    "interval": 5,
+    "format": "RAM {percentage}%"
+  },
+  "custom/disk": {
+    "interval": 30,
+    "return-type": "json",
+    "exec": "~/.config/hypr-native/scripts/disk"
+  },
+  "mpris": {
+    "format": "<big></big>   {title}",
+    "format-paused": "<big></big>   {title}",
+    "max-length": 20,
+    "on-click": "~/.config/hypr-native/scripts/desktop panel music",
+    "on-click-middle": "playerctl play-pause"
+  },
+  "pulseaudio#volume": {
+    "format": "",
+    "format-muted": "",
+    "tooltip-format": "Volumen · {volume}%\n{desc}",
+    "scroll-step": 1,
+    "on-click": "~/.config/hypr-native/scripts/desktop panel volume",
+    "on-click-right": "pavucontrol"
+  },
+  "custom/brightness": {
+    "exec": "/usr/bin/python ~/.config/hypr-native/scripts/brightness.py status",
+    "return-type": "json",
+    "interval": 10,
+    "signal": 10,
+    "on-click": "~/.config/hypr-native/scripts/desktop panel brightness",
+    "on-scroll-up": "true",
+    "on-scroll-down": "true"
+  },
+  "pulseaudio#microphone": {
+    "format": "{format_source}",
+    "format-muted": "{format_source}",
+    "format-source": "󰍬",
+    "format-source-muted": "󰍭",
+    "tooltip-format": "{source_desc} · {source_volume}%",
+    "target": "source",
+    "on-click": "~/.config/hypr-native/scripts/desktop panel microphone",
+    "on-click-right": "pwvucontrol --tab=3",
+    "on-scroll-up": "true",
+    "on-scroll-down": "true"
+  },
+  "network": {
+    "format-wifi": "",
+    "format-ethernet": "󰈀",
+    "format-disconnected": "󰖪",
+    "tooltip-format-wifi": "{essid} · {signalStrength}%\n{ipaddr}",
+    "tooltip-format-ethernet": "{ifname} · {ipaddr}",
+    "tooltip-format-disconnected": "Sin conexión",
+    "on-click": "~/.config/hypr-native/scripts/desktop panel wifi",
+    "on-click-right": "nm-connection-editor"
+  },
+  "custom/bluetooth": {
+    "exec": "bluetoothctl show | awk '/Powered: yes/ {on=1} END {print on ? \"󰂯\" : \"󰂲\"}'",
+    "interval": 5,
+    "tooltip-format": "Dispositivos Bluetooth",
+    "on-click": "~/.config/hypr-native/scripts/desktop panel bluetooth",
+    "on-click-right": "blueman-manager"
+  },
+  "battery": {
+    "on-click": "~/.config/hypr-native/scripts/desktop panel energy",
+    "format": "<big>{icon}</big> {capacity}%",
+    "format-charging": "<big>󰂄</big> {capacity}%",
+    "format-plugged": "<big></big> {capacity}%",
+    "format-icons": [
+      "",
+      "",
+      "",
+      "",
+      ""
+    ]
+  },
+  "custom/awake": {
+    "return-type": "json",
+    "exec": "~/.config/hypr-native/scripts/idle status",
+    "on-click": "~/.config/hypr-native/scripts/desktop panel awake",
+    "exec-on-event": false,
+    "signal": 9,
+    "interval": "once"
+  },
+  "custom/wallpaper": {
+    "format": "󰸉",
+    "tooltip-format": "Elegir fondo · clic derecho: aleatorio",
+    "on-click": "~/.config/hypr-native/scripts/desktop wallpaper choose",
+    "on-click-right": "~/.config/hypr-native/scripts/desktop wallpaper random"
+  },
+  "custom/notifications": {
+    "format": "",
+    "tooltip-format": "Notificaciones",
+    "on-click": "swaync-client -t"
+  },
+  "custom/exit": {
+    "format": "",
+    "tooltip-format": "Menú de sesión",
+    "on-click": "~/.config/hypr-native/scripts/desktop panel session"
+  },
+  "tray": {
+    "icon-size": 14,
+    "spacing": 5,
+    "icons": {
+      "ckb-next_ckb-next": false,
+      "voxtype": false,
+      "blueman": false,
+      "firewall-applet": false
+    }
+  }
+}

@@ -1,0 +1,7 @@
+[Unit]
+Description=Indicador de volumen y brillo del backend Python
+PartOf=graphical-session.target
+
+[Service]
+ExecStart=/usr/bin/python %h/.config/hypr-native/scripts/osd.py
+Restart=on-failure

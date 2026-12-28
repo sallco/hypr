@@ -28,7 +28,7 @@ El carrusel de las capturas se basa en [HyprQuickPaper](https://github.com/iamsu
 | **Volumen** | **Notificaciones** |
 | [![Control de volumen vertical](docs/previews/volumen.webp)](docs/previews/volumen.webp) | [![Centro de notificaciones](docs/previews/notificaciones.webp)](docs/previews/notificaciones.webp) |
 
-La [galería de capturas](docs/PREVIEWS.md) también muestra el lanzador, los perfiles de energía y la [terminal](docs/previews/terminal.webp).
+La [galería de capturas](docs/PREVIEWS.md) también muestra el lanzador y los perfiles de energía.
 
 ## Componentes
 

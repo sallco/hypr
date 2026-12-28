@@ -53,3 +53,6 @@
 ## Perfiles de energía
 
 ![Perfiles de energía](previews/energia.webp)
+## Terminal
+
+![Terminal con información del sistema, navegador de archivos y visualizador](previews/terminal.webp)

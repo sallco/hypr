@@ -4,6 +4,12 @@ Mi escritorio en Hyprland con Waybar, paneles en Rust y una paleta que cambia co
 
 ![Escritorio con Waybar y reproductor](docs/previews/escritorio.webp)
 
+
+
+https://github.com/user-attachments/assets/1c0e4bc1-164f-4e31-8d0d-642746a23425
+
+
+
 **[Previsualizaciones](docs/PREVIEWS.md) · [Galería de 92 fondos](docs/WALLPAPERS.md) · [Instalación manual](docs/INSTALL.md)**
 
 ## Previsualizaciones

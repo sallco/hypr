@@ -1,5 +1,29 @@
+# Python / Rust build artifacts
 __pycache__/
 *.pyc
 /hypr-native/rust-panels/target/
+*.new
+
+# Runtime / generated local state
 /hypr-native/scheme/current.lua
 /hypr-native/hyprland-local.lua
+*.log
+*.pid
+*.lock
+!Cargo.lock
+*.sock
+
+# Secrets and local environment
+.env
+.env.*
+*.pem
+*.key
+
+# Editor / OS clutter
+*.bak
+*.orig
+*.swp
+*.swo
+*~
+.DS_Store
+Thumbs.db

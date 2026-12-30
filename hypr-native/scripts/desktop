@@ -134,7 +134,11 @@ case "${1:-}" in
         else
             systemctl --user start hypr-native-legacy-osd.service &
         fi
-        "$0" bar &
+        if systemctl --user cat hypr-native-waybar.service >/dev/null 2>&1; then
+            systemctl --user start hypr-native-waybar.service &
+        else
+            "$0" bar &
+        fi
         if [[ -L "$state/wallpaper" ]]; then
             if ! wallpaper restore; then
                 printf '%s\n' 'No se pudo restaurar el fondo de pantalla' >&2
@@ -143,6 +147,9 @@ case "${1:-}" in
         wait
         ;;
     bar)
+        if [[ "${2:-}" == restart ]] && systemctl --user cat hypr-native-waybar.service >/dev/null 2>&1; then
+            exec systemctl --user restart hypr-native-waybar.service
+        fi
         python "$root/scripts/waybar-levels.py" "$root/waybar" "$state/waybar"
         if [[ "${2:-}" == restart ]]; then
             pkill -x -u "$UID" waybar || true

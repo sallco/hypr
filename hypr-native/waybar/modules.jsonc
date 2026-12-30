@@ -148,7 +148,8 @@
       "ckb-next_ckb-next": false,
       "voxtype": false,
       "blueman": false,
-      "firewall-applet": false
+      "firewall-applet": false,
+      "nm-applet": false
     }
   }
 }

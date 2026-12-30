@@ -40,7 +40,7 @@ La [galería de capturas](docs/PREVIEWS.md) también muestra el lanzador y los p
 
 | Componente | Qué incluye |
 | --- | --- |
-| [Waybar](hypr-native/waybar/) | Escritorios, reloj, CPU, RAM, disco y GPU AMD y NVIDIA cuando están disponibles. Los iconos dan acceso a los paneles. |
+| [Waybar](hypr-native/waybar/) | Escritorios, reloj, CPU, RAM, disco y GPU AMD y NVIDIA cuando están disponibles. Supervisada con [hypr-native-waybar.service](hypr-native/systemd/user/hypr-native-waybar.service) y sin `nm-applet` en la bandeja. Los iconos usan `ttf-firacode-nerd` y dan acceso a los paneles. |
 | [Paneles en Rust](hypr-native/rust-panels/) | Reproductor MPRIS con portada y progreso, calendario, audio, brillo, Wi-Fi, Bluetooth, energía y sesión. |
 | [Tema](hypr-native/theme.toml) y [paleta](hypr-native/scripts/palette.py) | Colores, tipografías, transparencia y estilos que comparten los componentes. |
 | [SwayNC](config/swaync/) y [enfoque de avisos](hypr-native/scripts/focus-notification.py) | Avisos temporales, historial y acceso a la ventana de origen cuando se puede identificar. |

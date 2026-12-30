@@ -18,9 +18,10 @@ states = {f"level-{level}": level for level in range(101)}
 modules["pulseaudio#volume"]["states"] = states
 
 # GTK CSS cannot use the module's numeric value inside a gradient.
+# Use plain paths so Waybar's file watcher also tracks the imported stylesheets.
 theme = destination.parent / "theme"
 styles = [theme / "waybar.css", theme / "waybar-fonts.css", source / "style.css"]
-rules = [f'@import url("{path.resolve().as_uri()}");' for path in styles]
+rules = [f'@import url("{path.resolve()}");' for path in styles]
 for level in range(101):
     rules.append(
         f"#pulseaudio.volume:not(.muted).level-{level}, #custom-brightness.level-{level} "

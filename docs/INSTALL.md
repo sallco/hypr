@@ -9,8 +9,8 @@ Las rutas de esta guía usan `~/.config` y `~/.local/state`. La configuración L
 - Sesión y escritorio: `hyprland`, `hyprpaper`, `hypridle`, `hyprlock`, `waybar`, `swaync`, `fuzzel`, `kitty`, `jq`, `libnotify`, `xdg-user-dirs`, `python`, `python-pillow` y `python-gobject`.
 - Paneles Rust: `rust`, `base-devel`, `gtk4` y `gtk4-layer-shell`. El respaldo Python usa `gtk3` y `gtk-layer-shell`.
 - Controles: `playerctl` para MPRIS, `libpulse` y una sesión de audio PipeWire/PulseAudio, `brightnessctl` para el panel interno, `ddcutil` para DDC/CI, NetworkManager para Wi‑Fi, BlueZ para Bluetooth y `power-profiles-daemon` si tu equipo ofrece perfiles compatibles.
-- Fuentes de referencia: CaskaydiaCove Nerd Font, FiraCode Nerd Font y Noto Sans. Puedes sustituirlas en [theme.toml](../hypr-native/theme.toml).
-- Extras: Quickshell para la transición, `grim`, `slurp`, `hyprpicker` y Satty o Swappy para capturas. Para la bandeja puedes usar `nm-applet` y `blueman-applet` si los tienes instalados.
+- Fuentes de referencia: `ttf-cascadia-code-nerd` (CaskaydiaCove Nerd Font), `ttf-firacode-nerd` (FiraCode Nerd Font) y Noto Sans. Si falta `ttf-firacode-nerd`, `fontconfig` puede resolver `U+F001`, `U+F028` y `U+F011` en `Courier New` (iconos diminutos o incorrectos en Waybar). Puedes sustituirlas en [theme.toml](../hypr-native/theme.toml).
+- Extras: Quickshell para la transición, `grim`, `slurp`, `hyprpicker` y Satty o Swappy para capturas. Para la bandeja puedes usar `blueman-applet` si lo tienes instalado (`nm-applet` está excluido en el módulo `tray` porque `network` ya muestra el estado de red).
 
 ### 2. Archivos
 
@@ -39,7 +39,7 @@ systemctl --user daemon-reload
 systemctl --user enable --now hypr-native-brightness.socket
 ```
 
-Si instalaste SwayNC, inicia o recarga su servicio de usuario dentro de Hyprland. Su [ajuste opcional de desenfoque](../config/systemd/user/swaync.service.d/) va en `~/.config/systemd/user/swaync.service.d/`. El servicio de micrófono por cable es opcional. Revisa primero qué puertos expone tu equipo.
+Si instalaste SwayNC, inicia o recarga su servicio de usuario dentro de Hyprland. Su [ajuste opcional de desenfoque](../config/systemd/user/swaync.service.d/) va en `~/.config/systemd/user/swaync.service.d/`. [hypr-native-waybar.service](../hypr-native/systemd/user/hypr-native-waybar.service) supervisa Waybar (`Restart=on-failure`) y guarda sus logs en `journalctl --user -u hypr-native-waybar.service`; el arranque y `scripts/desktop bar restart` lo usan cuando está instalado y conservan el arranque directo como respaldo. El servicio de micrófono por cable es opcional. Revisa primero qué puertos expone tu equipo.
 
 ### 4. Primer fondo
 
@@ -68,7 +68,7 @@ Puedes abrir el calendario pulsando el reloj y los menús de sonido, brillo, red
 
 ## Tomar solo un componente
 
-- **Waybar:** copia [la configuración y las hojas de estilo](../hypr-native/waybar/). El [generador](../hypr-native/scripts/waybar-levels.py) incorpora los colores y crea las barras de nivel. Cambia los comandos de clic si usas otros paneles.
+- **Waybar:** copia [la configuración y las hojas de estilo](../hypr-native/waybar/). El [generador](../hypr-native/scripts/waybar-levels.py) importa los estilos con rutas absolutas (sin esquema `file://`, para que el vigilante de Waybar también los siga) y crea las barras de nivel. La exclusión de `nm-applet` se define en `tray.icons` dentro de `modules.jsonc`. Cambia los comandos de clic si usas otros paneles.
 - **Paleta:** [`palette.py`](../hypr-native/scripts/palette.py) recibe una imagen y un directorio de salida. [`theme.toml`](../hypr-native/theme.toml) define fuentes, opacidad y bordes.
 - **Transición:** [`transition.qml`](../hypr-native/wallpaper-carousel/transition.qml) expone `wallpaper.setWallpaper` por IPC de Quickshell. El [adaptador](../hypr-native/wallpaper-carousel/select.sh) vuelve a generar la paleta al terminar. Puedes sustituir ese adaptador si tienes otro generador de tema.
 - **Paneles:** el [servicio de usuario](../hypr-native/systemd/user/hypr-native-panels.service) registra `local.hyprnative.panels`. La acción `toggle` abre el panel nombrado, por ejemplo `gapplication action local.hyprnative.panels toggle "'calendar'"`.
